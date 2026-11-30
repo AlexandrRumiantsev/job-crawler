@@ -1,0 +1,7 @@
+{
+    "name": "job-crawler-php",
+    "description": "Write path for job crawler - applications",
+    "require": {
+        "php": "8.4"
+    }
+}
