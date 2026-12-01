@@ -29,8 +29,11 @@
 ```
 job-crawler/
 ├── docker-compose.yml          # 4 сервиса, 1 сеть
+├── docker-compose.dev.yml      # только DB для dev-режима
 ├── .env.example                # переменные окружения
 ├── CHECK_DOCKER.md             # чек-лист для запуска
+├── scripts/
+│   └── dev.sh                  # запуск dev-режима
 ├── frontend/                   # React 19 + Vite
 │   ├── Dockerfile
 │   ├── vite.config.ts
@@ -47,6 +50,43 @@ job-crawler/
 │   └── composer.json
 └── db/                         # том Postgres
 ```
+
+## Dev mode
+
+Полный dev-режим: DB в Docker, Go и React локально.
+
+```bash
+./scripts/dev.sh
+```
+
+Запускает:
+- **DB** — Docker (порт 5432)
+- **Go API** — `go run main.go` (порт 8081)
+- **React** — Vite dev (порт 5173)
+
+Ctrl+C — останавливает всё.
+
+Или по отдельности:
+
+```bash
+# 1. DB
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+
+# 2. Go (в другом терминале)
+cd go-service
+DATABASE_URL="postgres://job-crawler:job-crawler@localhost:5432/job-crawler?sslmode=disable" API_PORT=8081 go run main.go
+
+# 3. Frontend (ещё один терминал)
+cd frontend
+npm install
+npm run dev
+```
+
+| Что | URL |
+|-----|-----|
+| Frontend | http://localhost:5173 |
+| Go API | http://localhost:8081 |
+| DB | localhost:5432 |
 
 ## Запуск
 
