@@ -14,7 +14,7 @@ export default function App() {
   const [city, setCity] = useState('');
   const [sort, setSort] = useState('salary_desc');
 
-  const { vacancies, loading } = useVacancies({ query, city, sort });
+  const { vacancies, loading } = useVacancies(query, city, sort);
 
   return (
     <div className="container">

@@ -30,14 +30,14 @@ function buildParams(params: VacanciesParams): string {
   return parts.join('&');
 }
 
-export function useVacancies(params: VacanciesParams) {
+export function useVacancies(query?: string, city?: string, sort?: string, salary_from?: string) {
   const [vacancies, setVacancies] = useState<Vacancy[]>([]);
   const [loading, setLoading] = useState(false);
 
   const fetchVacancies = useCallback(async () => {
     setLoading(true);
     try {
-      const qs = buildParams(params);
+      const qs = buildParams({ query, city, sort, salary_from });
       const res = await fetch(`/api/vacancies?${qs}`);
       if (!res.ok) {
         setVacancies([]);
@@ -50,7 +50,7 @@ export function useVacancies(params: VacanciesParams) {
     } finally {
       setLoading(false);
     }
-  }, [params]);
+  }, [query, city, sort, salary_from]);
 
   useEffect(() => {
     fetchVacancies();
