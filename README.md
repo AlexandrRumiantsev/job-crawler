@@ -3,7 +3,7 @@
 Приложение поиска работы с тремя сервисами в Docker Compose:
 
 - **React 19** (фронтенд, nginx, порт **8080**)
-- **Go 1.24** (read path — поиск и фильтрация вакансий, порт **8081**)
+- **NestJS 11** (read path — поиск и фильтрация вакансий, порт **8081**)  
 - **PHP 8.4** (write path — отклики на вакансии, Apache, порт **8082**)
 - **Postgres 16** (общая база данных)
 
@@ -19,7 +19,7 @@
           PHP/Apache:8082 → Postgres:5432
 ```
 
-- **Go** — единственный источник правды по вакансиям. `GET /api/vacancies` с фильтрами.
+- **NestJS** — единственный источник правды по вакансиям. `GET /api/vacancies` с фильтрами. Автопарсинг hh.ru, Habr Career, SuperJob каждые 5 минут.
 - **PHP** — только отклики. `POST /api/applications`.
 - **React** — карточки вакансий, фильтры по городу/зарплате, сортировка.
 - Один Postgres, одна сеть `job-crawler_net`, один контракт ошибок (`{"error":"..."}`).
@@ -39,12 +39,17 @@ job-crawler/
 │   ├── vite.config.ts
 │   ├── src/App.tsx
 │   └── src/vacancies/useVacancies.ts
-├── go-service/                 # Go API
-│   ├── main.go
-│   ├── go.mod
-│   ├── seed.sql                # 50 вакансий
-│   └── Dockerfile
-├── php-service/                # PHP отклики
+├── nest-service/               # NestJS API  
+│   ├── main.ts  
+│   ├── Dockerfile  
+│   ├── package.json  
+│   ├── src/app.module.ts  
+|   └── crawler/                 # парсеры сайтов  
+|        ├── crawler.service.ts  # интерфейс и scheduler  
+|        ├── hh.service.ts       # hh.ru API  
+|        ├── habr.service.ts     # Habr Career API  
+|        └── superjob.service.ts # SuperJob HTML
+
 │   ├── public/index.php
 │   ├── Dockerfile
 │   └── composer.json
@@ -55,14 +60,10 @@ job-crawler/
 
 Полный dev-режим: DB в Docker, Go и React локально.
 
+//TODO доделать баш скрипт
 ```bash
 ./scripts/dev.sh
 ```
-
-Запускает:
-- **DB** — Docker (порт 5432)
-- **Go API** — `go run main.go` (порт 8081)
-- **React** — Vite dev (порт 5173)
 
 Ctrl+C — останавливает всё.
 
@@ -72,9 +73,6 @@ Ctrl+C — останавливает всё.
 # 1. DB
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 
-# 2. Go (в другом терминале)
-cd go-service
-DATABASE_URL="postgres://job-crawler:job-crawler@localhost:5432/job-crawler?sslmode=disable" API_PORT=8081 go run main.go
 
 # 3. Frontend (ещё один терминал)
 cd frontend
@@ -85,7 +83,7 @@ npm run dev
 | Что | URL |
 |-----|-----|
 | Frontend | http://localhost:5173 |
-| Go API | http://localhost:8081 |
+| Nest API | http://localhost:8081 |
 | DB | localhost:5432 |
 
 ## Запуск
@@ -197,6 +195,24 @@ POST /api/applications
 {"error": "vacancy_id must be a positive integer"}
 ```
 
+### Crawler — запуск парсинга
+
+```
+POST /api/crawl
+```
+
+Запускает немедленный парсинг всех источников.
+
+**Ответ 200:**
+```json
+{"status": "crawl_started"}
+```
+
+Автопарсинг запускается каждые 5 минут. Поддерживаемые источники:
+- **hh.ru** — через официальный API (search.hh.ru)
+- **Habr Career** — через API (career.habr.com) TODO пока не работает
+- **SuperJob** — через HTML-парсинг (superjob.ru) TODO пока не работает
+
 ## Переменные окружения
 
 | Ключ | По умолчанию | Описание |
@@ -206,6 +222,7 @@ POST /api/applications
 | `POSTGRES_DB` | `job-crawler` | Имя БД |
 | `DATABASE_URL` | `postgres://...` | URL подключения |
 | `API_PORT` | `8081` | Порт Go API |
+| `HH_API_KEY` | — | API-ключ hh.ru (developer.hh.ru, необязательно) |
 
 ## Утилитарные команды
 

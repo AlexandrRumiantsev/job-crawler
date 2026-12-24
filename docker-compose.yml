@@ -1,53 +1,54 @@
-version: "3.9"
-
 services:
   frontend:
     build: ./frontend
     ports:
       - "8080:80"
     depends_on:
-      - api
+      - nest-service
     networks:
       - job-crawler_net
 
-  api:
-    build: ./go-service
+  nest-service:
+    build:
+      context: ./nest-service
+      dockerfile: Dockerfile
     ports:
       - "8081:8081"
+    environment: 
+      DB_HOST: postgres 
+      DB_PORT: 5432 
+      DB_USER: job-crawler 
+      DB_PASSWORD: job-crawler 
+      DB_NAME: job-crawler 
+      API_PORT: 8081
+    restart: unless-stopped
     depends_on:
-      db:
-        condition: service_healthy
-    networks:
-      - job-crawler_net
-    environment:
-      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
-      - API_PORT=8081
+      - postgres
 
-  db:
+  postgres:
     image: postgres:16-alpine
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./go-service/seed.sql:/docker-entrypoint-initdb.d/seed.sql
+    ports:
+      - "5432:5432"
     environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
+      POSTGRES_USER: job-crawler
+      POSTGRES_PASSWORD: job-crawler
+      POSTGRES_DB: job-crawler
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U job-crawler"]
       interval: 5s
       timeout: 3s
       retries: 10
       start_period: 10s
-    networks:
-      - job-crawler_net
 
   applications:
     build: ./php-service
     ports:
       - "8082:80"
     depends_on:
-      db:
-        condition: service_healthy
+      - postgres  # Исправлено на 'postgres', так как это имя сервиса в docker-compose.yml
     networks:
       - job-crawler_net
 
@@ -56,4 +57,4 @@ networks:
     driver: bridge
 
 volumes:
-  pgdata:
+  postgres-data:

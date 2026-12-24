@@ -1,0 +1,25 @@
+{
+  "name": "job-crawler-api",
+  "version": "1.0.0",
+  "description": "Job crawler API with NestJS",
+  "main": "main.js",
+  "scripts": {
+    "start": "node dist/main.js",
+    "build": "nest build",
+    "start:dev": "nest start --watch"
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.2.9",
+    "@nestjs/core": "^10.2.9",
+    "@nestjs/platform-express": "^10.4.22",
+    "@nestjs/typeorm": "10.0.2",
+    "axios": "^1.6.2",
+    "pg": "^8.12.1",
+    "typeorm": "^0.3.25"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^10.2.9",
+    "@types/node": "^26.6.12",
+    "reflect-metadata": "^0.1.13"
+  }
+}

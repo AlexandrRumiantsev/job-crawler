@@ -38,7 +38,7 @@ export function useVacancies(query?: string, city?: string, sort?: string, salar
     setLoading(true);
     try {
       const qs = buildParams({ query, city, sort, salary_from });
-      const res = await fetch(`/api/vacancies?${qs}`);
+      const res = await fetch(`http://localhost:8081/api/vacancies?${qs}`);
       if (!res.ok) {
         setVacancies([]);
         return;

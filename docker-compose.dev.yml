@@ -19,5 +19,20 @@ services:
       retries: 10
       start_period: 10s
 
+  crawler:
+    build: ./go-service
+    environment:
+      - DATABASE_URL=postgres://job-crawler:job-crawler@db:5432/job-crawler?sslmode=disable
+      - API_PORT=8081
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - job-crawler_net
+
+networks:
+  default:
+    driver: bridge
+
 volumes:
   pgdata:
