@@ -1,3 +1,5 @@
 # Frontend
 frontend/node_modules/
 nest-service/node_modules/
+nest-service/dist/
+nest-service/.env
