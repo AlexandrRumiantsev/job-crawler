@@ -19,7 +19,7 @@ export class HHServise {
         params: { q: query || 'developer', area: this.parseCityToHHCode(city) ? String(this.parseCityToHHCode(city)) : undefined },
         headers: { 
           'User-Agent': this.getRandomUA(),
-          'Authorization': `Bearer APPLJETAU5D6D2HGCE9TO3H75DE0SOR44VRBLK50QKP9T36MBNN502JH0OGG7Q69`
+          'Authorization': `Bearer ${process.env.HH_TOKEN}`
         }
       });
 
