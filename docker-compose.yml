@@ -44,6 +44,7 @@ services:
       DB_PASSWORD: job-crawler 
       DB_NAME: job-crawler 
       API_PORT: 8081
+      HH_TOKEN: ${HH_TOKEN}
     restart: unless-stopped
     depends_on:
       - postgres
@@ -66,14 +67,42 @@ services:
       retries: 10
       start_period: 10s
 
-  applications:
-    build: ./php-service
+  laravel-fpm:
+    build:
+      context: ./laravel-app
+      dockerfile: ../laravel-fpm/Dockerfile
+    networks:
+      - default
+      - job-crawler_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_NAME: job-crawler
+      APP_ENV: local
+      APP_KEY: base64:Wrp6acUOi2lHFZCZWVa84IKXszlQROD0tgRQqEne2UU=%
+      APP_DEBUG: "true"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: job-crawler
+      DB_USERNAME: job-crawler
+      DB_PASSWORD: job-crawler
+
+  laravel-app:
+    build:
+      context: ./laravel-app-nginx
+      dockerfile: Dockerfile
     ports:
       - "8082:80"
+    volumes:
+      - laravel-code:/var/www/html
     depends_on:
-      - postgres  # Исправлено на 'postgres', так как это имя сервиса в docker-compose.yml
+      - laravel-fpm
     networks:
       - job-crawler_net
+    environment: 
+      - APACHE_SERVER_NAME=localhost
 
 networks:
   job-crawler_net:
@@ -81,3 +110,4 @@ networks:
 
 volumes:
   postgres-data:
+  laravel-code:

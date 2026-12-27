@@ -40,11 +40,14 @@ export class SchedulerService implements OnModuleInit {
     const hhVacancies = await this.hhService.search('', '');
     allVacancies.push(...hhVacancies);
 
+    /*
+     TODO Доделать
     const habrVacancies = await this.habrService.search('', '');
     allVacancies.push(...habrVacancies);
 
     const superjobVacancies = await this.superJobService.search('', '');
     allVacancies.push(...superjobVacancies);
+    */
 
     return allVacancies;
   }
