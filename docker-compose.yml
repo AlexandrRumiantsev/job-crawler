@@ -103,6 +103,11 @@ services:
       - job-crawler_net
     environment: 
       - APACHE_SERVER_NAME=localhost
+      - DB_HOST=${DB_HOST} 
+      - DB_PORT=${DB_PORT}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
 
 networks:
   job-crawler_net:
