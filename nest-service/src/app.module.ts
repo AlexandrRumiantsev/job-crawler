@@ -8,6 +8,7 @@ import { SchedulerService } from './scheduler/scheduler.service';
 import { VacanciesController } from './vacancies.controller';
 import { CrawlController } from './crawl.controller';
 import { VacancyRepository } from './vacancy.repository';
+import { PdfService } from './pdf.service';
 import { ConfigModule } from '@nestjs/config';
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { ConfigModule } from '@nestjs/config';
   ],
   controllers: [VacanciesController, CrawlController],
   providers: [
+    PdfService,
     HHServise,
     HabrService,
     SuperJobService,

@@ -1,7 +1,8 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Header, NotFoundException, Param, Query } from '@nestjs/common';
 import { Vacancy } from './vacancy.entity';
 import { VacancyRepository } from './vacancy.repository';
 import { HHServise, HHVacancyItem } from './crawler/hh.service';
+import { PdfService } from './pdf.service';
 
 interface VacanciesQuery {
   q?: string;
@@ -14,6 +15,7 @@ export class VacanciesController {
   constructor(
     private vacancyRepo: VacancyRepository,
     private hhService: HHServise,
+    private pdfService: PdfService,
   ) {}
 
   @Get('/vacancies')
@@ -31,6 +33,16 @@ export class VacanciesController {
 
   @Get('/vacancy/:id')
   async getVacancy(@Param('id') id: string): Promise<HHVacancyItem | null | string> {
-    return await this.hhService.getVacancy(id)
+    return this.hhService.getVacancy(id);
+  }
+
+  @Get('/vacancy/:id/pdf')
+  @Header('Content-Type', 'application/pdf')
+  @Header('Content-Disposition', 'attachment; filename="vacancy.pdf"')
+  async downloadVacancyPdf(@Param('id') id: string): Promise<Buffer> {
+    const vacancy = await this.hhService.getVacancy(id);
+    if (!vacancy) throw new NotFoundException('Вакансия не найдена');
+
+    return this.pdfService.fromVacancy(JSON.parse(vacancy));
   }
 }

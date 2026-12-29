@@ -16,12 +16,16 @@
     "@nestjs/typeorm": "10.0.2",
     "axios": "^1.6.2",
     "kafkajs": "^2.2.4",
+    "pdfmake": "^0.2.9",
     "pg": "^8.12.1",
+    "roboto-font": "^0.1.0",
+    "roboto-fontface": "^0.10.0",
     "typeorm": "^0.3.25"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.2.9",
     "@types/node": "^26.6.12",
+    "@types/pdfmake": "^0.3.6",
     "reflect-metadata": "^0.1.13"
   }
 }

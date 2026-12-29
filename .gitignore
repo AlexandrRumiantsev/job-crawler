@@ -6,3 +6,4 @@ nest-service/dist/
 nest-service/.env
 
 laravel-app/vendor
+.env
