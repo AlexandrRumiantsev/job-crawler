@@ -8,12 +8,13 @@ import { SchedulerService } from './scheduler/scheduler.service';
 import { VacanciesController } from './vacancies.controller';
 import { CrawlController } from './crawl.controller';
 import { VacancyRepository } from './vacancy.repository';
-
+import { ConfigModule } from '@nestjs/config';
 @Module({
   imports: [
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '.env.local'] }),
     TypeOrmModule.forRoot({
       type: 'postgres',
-      host: process.env.DB_HOST ?? 'postgres',
+      host: process.env.DB_HOST ?? 'localhost',
       port: parseInt(process.env.DB_PORT ?? '5432', 10),
       username: process.env.DB_USER ?? 'job-crawler',
       password: process.env.DB_PASSWORD ?? 'job-crawler',

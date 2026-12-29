@@ -1,6 +1,7 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { Vacancy } from './vacancy.entity';
 import { VacancyRepository } from './vacancy.repository';
+import { HHServise, HHVacancyItem } from './crawler/hh.service';
 
 interface VacanciesQuery {
   q?: string;
@@ -11,7 +12,8 @@ interface VacanciesQuery {
 @Controller('api')
 export class VacanciesController {
   constructor(
-    private vacancyRepo: VacancyRepository
+    private vacancyRepo: VacancyRepository,
+    private hhService: HHServise,
   ) {}
 
   @Get('/vacancies')
@@ -25,5 +27,10 @@ export class VacanciesController {
     }
 
     return { items: vacancies, total: vacancies.length };
+  }
+
+  @Get('/vacancy/:id')
+  async getVacancy(@Param('id') id: string): Promise<HHVacancyItem | null | string> {
+    return await this.hhService.getVacancy(id)
   }
 }

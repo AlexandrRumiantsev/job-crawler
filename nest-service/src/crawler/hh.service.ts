@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import axios from 'axios';
 import { Vacancy } from '../vacancy.entity';
 
-interface HHVacancyItem {
+export interface HHVacancyItem {
   id: number;
   name: string;
   area: number;
@@ -24,7 +24,6 @@ export class HHServise {
       });
 
       const items: HHVacancyItem[] = response.data.items ?? [];
-      console.log('items',items)
 
       return items.map(item => ({
         id: item.id,
@@ -38,6 +37,26 @@ export class HHServise {
     } catch (error) {
       console.error('HH search error:', error instanceof Error ? error.message : String(error));
       return [];
+    }
+  }
+
+  // Получение вакансии на прямую через АПИ 
+  // TODO подумать как сделать развилку, получать либо из БД, либо по АПИ
+  async getVacancy(id: string): Promise<null | string> {
+    // TODO Продумать стандартизацию для успешных ответов и ошибок
+    try {
+      // TODO Убрать урлы
+      const response = await axios.get<{ items: HHVacancyItem }>(`https://api.hh.ru/vacancies/${id}`, {
+        headers: { 
+          'User-Agent': this.getRandomUA(),
+          'Authorization': `Bearer ${process.env.HH_TOKEN}`
+        }
+      });
+
+      return JSON.stringify(response.data)
+    } catch (error) {
+      console.error(error)
+      return null
     }
   }
 
