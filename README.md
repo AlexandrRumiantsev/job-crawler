@@ -84,6 +84,7 @@ npm run dev
 |-----|-----|
 | Frontend | http://localhost:5173 |
 | Nest API | http://localhost:8081 |
+| Laravel Админка | http://localhost:8082 |
 | DB | localhost:5432 |
 
 ## Запуск
